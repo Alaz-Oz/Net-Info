@@ -107,7 +107,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         )
         statusItem?.menu = menu
 
+        // Pin width once to the widest text
+        statusItem.length = textWidth + 4
+
         if let button = statusItem?.button {
+            button.alignment = .right
             // Initial speed visuals
             button.attributedTitle =
                 self.createAttributedString(
@@ -146,13 +150,28 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let uploadAttributes: [NSAttributedString.Key: Any]
     let downloadAttributes: [NSAttributedString.Key: Any]
 
+    let textWidth: CGFloat
+
     override init() {
+        let font = NSFont.systemFont(ofSize: 9)
+        let width = { (s: String) in ceil((s as NSString).size(withAttributes: [.font: font]).width) }
+        // Fixed columns: number right-aligned, unit and arrow left-aligned,
+        // so nothing shifts when the value or unit (B/KB/MB) changes
+        let numberEnd = width("888.88")
+        let unitStart = numberEnd + width(" ")
+        let arrowStart = unitStart + width("MB/s ")
+        textWidth = arrowStart + width("↑")
+
         let style = NSMutableParagraphStyle()
-        style.alignment = .right
         style.lineHeightMultiple = 0.7
+        style.tabStops = [
+            NSTextTab(textAlignment: .right, location: numberEnd),
+            NSTextTab(textAlignment: .left, location: unitStart),
+            NSTextTab(textAlignment: .left, location: arrowStart),
+        ]
 
         uploadAttributes = [
-            .font: NSFont.systemFont(ofSize: 9),
+            .font: font,
             .foregroundColor: NSColor.labelColor,
             .paragraphStyle: style,
         ]
@@ -167,17 +186,19 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func createAttributedString(upload: String, download: String)
         -> NSAttributedString
     {
+        // "12.34 MB/s" -> "\t12.34\tMB/s\t" to fill the tab columns
+        let columns = { (speed: String) in "\t" + speed.split(separator: " ").joined(separator: "\t") + "\t" }
         let combinedString = NSMutableAttributedString()
 
         combinedString.append(
             NSAttributedString(
-                string: "\(upload) ↑\n",
+                string: columns(upload) + "↑\n",
                 attributes: uploadAttributes
             )
         )
         combinedString.append(
             NSAttributedString(
-                string: "\(download) ↓",
+                string: columns(download) + "↓",
                 attributes: downloadAttributes
             )
         )
