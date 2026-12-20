@@ -6,6 +6,14 @@ A small utility that shows network speed in the Mac's menubar.
 
 
 ## Installation
+### From Homebrew
+```sh
+brew add Alaz-Oz/tap
+brew trust Alaz-Oz/tap
+brew install Net-Info
+```
+
+### Manual Download
 **Step 1:**
 Download the latest version from [here](https://github.com/Alaz-Oz/Net-Info/releases/latest).<br>
 
