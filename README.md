@@ -8,7 +8,7 @@ A small utility that shows network speed in the Mac's menubar.
 ## Installation
 ### From Homebrew
 ```sh
-brew add Alaz-Oz/tap
+brew tap Alaz-Oz/tap
 brew trust Alaz-Oz/tap
 brew install Net-Info
 ```
